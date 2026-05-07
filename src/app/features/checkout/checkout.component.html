@@ -1,0 +1,234 @@
+<div class="page-container py-8 max-w-5xl">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+    <mat-icon class="text-blue-700">payment</mat-icon> Finalizar compra
+  </h1>
+
+  <!-- Steps indicator -->
+  <div class="flex items-center mb-8">
+    <div *ngFor="let s of [{n:1,label:'Envío'},{n:2,label:'Pago'},{n:3,label:'Confirmación'}]; let i=index"
+         class="flex items-center">
+      <div class="flex flex-col items-center">
+        <div [class.bg-blue-700]="step>=s.n" [class.text-white]="step>=s.n"
+             [class.bg-gray-200]="step<s.n" [class.text-gray-500]="step<s.n"
+             class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm transition-all">
+          <mat-icon *ngIf="step>s.n" style="font-size:18px;height:18px;width:18px;">check</mat-icon>
+          <span *ngIf="step<=s.n">{{s.n}}</span>
+        </div>
+        <span class="text-xs mt-1 font-medium" [class.text-blue-700]="step>=s.n" [class.text-gray-400]="step<s.n">{{s.label}}</span>
+      </div>
+      <div *ngIf="i<2" class="h-0.5 w-16 md:w-24 mx-2 mb-4"
+           [class.bg-blue-700]="step>s.n" [class.bg-gray-200]="step<=s.n"></div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2">
+
+      <!-- STEP 1: Shipping -->
+      <div *ngIf="step===1" class="bg-white rounded-2xl shadow-sm p-6 animate-fade-in">
+        <h2 class="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
+          <mat-icon class="text-blue-600">local_shipping</mat-icon> Datos de envío
+        </h2>
+        <form [formGroup]="shippingForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Dirección completa *</label>
+            <div class="relative">
+              <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:18px;height:18px;width:18px;">home</mat-icon>
+              <input formControlName="address" type="text" placeholder="Av. Principal 123, Depto. 4B"
+                     class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                     [class.border-red-400]="shippingForm.get('address')?.invalid && shippingForm.get('address')?.touched">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Ciudad *</label>
+              <div class="relative">
+                <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:18px;height:18px;width:18px;">location_city</mat-icon>
+                <input formControlName="city" type="text" placeholder="Ciudad"
+                       class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       [class.border-red-400]="shippingForm.get('city')?.invalid && shippingForm.get('city')?.touched">
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">País *</label>
+              <div class="relative">
+                <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:18px;height:18px;width:18px;">flag</mat-icon>
+                <input formControlName="country" type="text" placeholder="País"
+                       class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       [class.border-red-400]="shippingForm.get('country')?.invalid && shippingForm.get('country')?.touched">
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between pt-2">
+            <a routerLink="/cart" class="btn-secondary flex items-center gap-1 text-sm">
+              <mat-icon style="font-size:16px;height:16px;width:16px;">arrow_back</mat-icon> Volver al carrito
+            </a>
+            <button type="button" (click)="nextStep()" [disabled]="shippingForm.invalid"
+                    class="btn-primary flex items-center gap-1 text-sm">
+              Continuar al pago <mat-icon style="font-size:16px;height:16px;width:16px;">arrow_forward</mat-icon>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 2: Payment -->
+      <div *ngIf="step===2" class="bg-white rounded-2xl shadow-sm p-6 animate-fade-in">
+        <h2 class="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
+          <mat-icon class="text-blue-600">credit_card</mat-icon> Método de pago
+        </h2>
+
+        <!-- Payment method selector -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <button type="button" (click)="paymentMethod='CREDIT_CARD'"
+                  [class.border-blue-600]="paymentMethod==='CREDIT_CARD'"
+                  [class.bg-blue-50]="paymentMethod==='CREDIT_CARD'"
+                  class="flex flex-col items-center gap-2 p-4 border-2 border-gray-200 rounded-2xl transition-all hover:border-blue-300">
+            <span class="text-3xl">💳</span>
+            <span class="text-sm font-semibold" [class.text-blue-700]="paymentMethod==='CREDIT_CARD'">Tarjeta de crédito</span>
+            <span class="text-xs text-gray-400">Visa, Mastercard, Amex</span>
+          </button>
+          <button type="button" (click)="paymentMethod='QR_CODE'"
+                  [class.border-blue-600]="paymentMethod==='QR_CODE'"
+                  [class.bg-blue-50]="paymentMethod==='QR_CODE'"
+                  class="flex flex-col items-center gap-2 p-4 border-2 border-gray-200 rounded-2xl transition-all hover:border-blue-300">
+            <span class="text-3xl">📱</span>
+            <span class="text-sm font-semibold" [class.text-blue-700]="paymentMethod==='QR_CODE'">Pago por QR</span>
+            <span class="text-xs text-gray-400">Transfiere al instante</span>
+          </button>
+        </div>
+
+        <!-- Credit card form -->
+        <form *ngIf="paymentMethod==='CREDIT_CARD'" [formGroup]="paymentForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Número de tarjeta *</label>
+            <div class="relative">
+              <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:18px;height:18px;width:18px;">credit_card</mat-icon>
+              <input formControlName="cardNumber" type="text" placeholder="1234 5678 9012 3456"
+                     maxlength="16"
+                     class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                     [class.border-red-400]="paymentForm.get('cardNumber')?.invalid && paymentForm.get('cardNumber')?.touched">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre en la tarjeta *</label>
+            <input formControlName="cardHolderName" type="text" placeholder="NOMBRE APELLIDO"
+                   class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 uppercase"
+                   [class.border-red-400]="paymentForm.get('cardHolderName')?.invalid && paymentForm.get('cardHolderName')?.touched">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Vencimiento *</label>
+              <input formControlName="expiryDate" type="text" placeholder="MM/AA" maxlength="5"
+                     class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                     [class.border-red-400]="paymentForm.get('expiryDate')?.invalid && paymentForm.get('expiryDate')?.touched">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">CVV *</label>
+              <div class="relative">
+                <input formControlName="cvv" type="password" placeholder="•••" maxlength="4"
+                       class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       [class.border-red-400]="paymentForm.get('cvv')?.invalid && paymentForm.get('cvv')?.touched">
+                <mat-icon class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:16px;height:16px;width:16px;" matTooltip="3 dígitos al dorso de tu tarjeta">help_outline</mat-icon>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-gray-500 bg-green-50 p-3 rounded-xl">
+            <mat-icon class="text-green-500" style="font-size:16px;height:16px;width:16px;">lock</mat-icon>
+            Pago 100% seguro. Tus datos están encriptados con SSL.
+          </div>
+        </form>
+
+        <!-- QR info -->
+        <div *ngIf="paymentMethod==='QR_CODE'"
+             class="bg-blue-50 rounded-2xl p-6 text-center">
+          <div class="text-5xl mb-3">📱</div>
+          <h3 class="font-semibold text-gray-800 mb-2">Pago por código QR</h3>
+          <p class="text-sm text-gray-600">Al confirmar el pedido, se generará un código QR único que deberás escanear con tu app bancaria para completar el pago.</p>
+        </div>
+
+        <div class="flex justify-between pt-4">
+          <button type="button" (click)="prevStep()" class="btn-secondary flex items-center gap-1 text-sm">
+            <mat-icon style="font-size:16px;height:16px;width:16px;">arrow_back</mat-icon> Volver
+          </button>
+          <button type="button" (click)="placeOrder()"
+                  [disabled]="loading || (paymentMethod==='CREDIT_CARD' && paymentForm.invalid)"
+                  class="btn-primary flex items-center gap-2 text-sm">
+            <mat-spinner *ngIf="loading" diameter="18"></mat-spinner>
+            <mat-icon *ngIf="!loading">{{paymentMethod==='CREDIT_CARD' ? 'payment' : 'qr_code'}}</mat-icon>
+            {{loading ? 'Procesando...' : 'Confirmar pedido'}}
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Confirmation -->
+      <div *ngIf="step===3" class="bg-white rounded-2xl shadow-sm p-8 text-center animate-fade-in">
+        <ng-container *ngIf="paymentMethod==='CREDIT_CARD'">
+          <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <mat-icon class="text-green-500" style="font-size:40px;height:40px;width:40px;">check_circle</mat-icon>
+          </div>
+          <h2 class="text-2xl font-bold text-gray-900 mb-2">¡Pedido confirmado! 🎉</h2>
+          <p class="text-gray-500 mb-4">Tu pedido ha sido procesado exitosamente.</p>
+          <div *ngIf="order" class="inline-block bg-blue-50 rounded-2xl px-6 py-4 mb-6">
+            <p class="text-sm text-gray-500">Número de seguimiento</p>
+            <p class="text-2xl font-mono font-bold text-blue-700">{{order.trackingNumber}}</p>
+          </div>
+          <div class="flex gap-3 justify-center">
+            <a routerLink="/tracking" class="btn-secondary text-sm flex items-center gap-1">
+              <mat-icon style="font-size:16px;height:16px;width:16px;">local_shipping</mat-icon> Rastrear
+            </a>
+            <a routerLink="/orders" class="btn-primary text-sm flex items-center gap-1">
+              <mat-icon style="font-size:16px;height:16px;width:16px;">receipt_long</mat-icon> Mis pedidos
+            </a>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="paymentMethod==='QR_CODE'">
+          <h2 class="text-xl font-bold text-gray-900 mb-2">Escanea para pagar</h2>
+          <p class="text-sm text-gray-500 mb-4">Usa tu app bancaria para escanear este código QR</p>
+          <div *ngIf="qrCode" class="flex justify-center mb-4">
+            <img [src]="qrCode" alt="QR de pago" class="w-48 h-48 border-4 border-blue-100 rounded-2xl shadow-lg">
+          </div>
+          <div *ngIf="order" class="text-sm text-gray-500 mb-4">
+            Monto: <strong class="text-blue-800 text-lg">${{order.totalAmount | number:'1.2-2'}}</strong>
+          </div>
+          <button (click)="confirmQR()" [disabled]="loading"
+                  class="btn-primary flex items-center justify-center gap-2 mx-auto">
+            <mat-spinner *ngIf="loading" diameter="18"></mat-spinner>
+            <mat-icon *ngIf="!loading">check_circle</mat-icon>
+            {{loading ? 'Verificando...' : 'Ya realicé el pago'}}
+          </button>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Order summary sidebar -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-2xl shadow-sm p-5 sticky top-20">
+        <h3 class="font-bold text-gray-900 mb-4">Tu pedido</h3>
+        <div class="space-y-3 mb-4 max-h-64 overflow-y-auto">
+          <div *ngFor="let item of cart.items" class="flex gap-3 items-center text-sm">
+            <img [src]="item.product.imageUrl" class="w-10 h-10 rounded-lg object-cover bg-gray-50 flex-shrink-0"
+                 (error)="$any($event.target).src='https://via.placeholder.com/40'">
+            <div class="flex-1 min-w-0">
+              <p class="font-medium text-gray-800 truncate text-xs">{{item.product.name}}</p>
+              <p class="text-gray-400 text-xs">x{{item.quantity}}</p>
+            </div>
+            <span class="font-semibold text-gray-800 flex-shrink-0">${{(item.product.price * item.quantity) | number:'1.2-2'}}</span>
+          </div>
+        </div>
+        <div class="border-t border-gray-100 pt-3 space-y-1 text-sm">
+          <div class="flex justify-between text-gray-500">
+            <span>Subtotal</span><span>${{cart.total | number:'1.2-2'}}</span>
+          </div>
+          <div class="flex justify-between text-gray-500">
+            <span>Envío</span>
+            <span [class.text-green-600]="shipping===0">{{shipping===0 ? 'Gratis' : '$' + shipping + '.00'}}</span>
+          </div>
+          <div class="flex justify-between font-bold text-gray-900 text-base pt-2 border-t border-gray-100">
+            <span>Total</span><span class="text-blue-800">${{total | number:'1.2-2'}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,170 @@
+<!-- Hero Section -->
+<section class="relative bg-gradient-to-br from-blue-800 via-blue-700 to-indigo-800 text-white overflow-hidden">
+  <div class="absolute inset-0 opacity-10">
+    <div class="absolute top-10 left-10 w-72 h-72 bg-white rounded-full filter blur-3xl"></div>
+    <div class="absolute bottom-10 right-10 w-96 h-96 bg-indigo-300 rounded-full filter blur-3xl"></div>
+  </div>
+  <div class="page-container relative py-20 md:py-28">
+    <div class="max-w-2xl">
+      <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2 text-sm mb-6">
+        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+        Más de 500 productos disponibles
+      </div>
+      <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-4">
+        Tecnología para<br><span class="text-orange-400">tu hogar</span>
+      </h1>
+      <p class="text-blue-100 text-lg mb-8 leading-relaxed">
+        Los mejores electrodomésticos con garantía, envío gratis y la mejor tecnología al mejor precio.
+      </p>
+      <!-- Search bar hero -->
+      <form (ngSubmit)="search()" class="flex max-w-lg bg-white rounded-2xl overflow-hidden shadow-2xl">
+        <input [(ngModel)]="searchQuery" name="q" type="text"
+               placeholder="¿Qué electrodoméstico buscas?"
+               class="flex-1 px-5 py-4 text-gray-800 text-sm outline-none bg-transparent">
+        <button type="submit" class="bg-orange-500 hover:bg-orange-600 transition-colors px-6 text-white font-semibold flex items-center gap-2 text-sm">
+          <mat-icon style="font-size:20px;height:20px;width:20px;">search</mat-icon>
+          Buscar
+        </button>
+      </form>
+      <div class="flex flex-wrap gap-3 mt-4">
+        <span class="text-blue-200 text-xs">Popular:</span>
+        <button *ngFor="let tag of ['Samsung QLED', 'iPhone 15', 'MacBook Air', 'Lavadora LG']"
+                (click)="searchQuery=tag; search()"
+                class="text-xs bg-white/10 hover:bg-white/20 border border-white/20 rounded-full px-3 py-1 transition-colors">
+          {{tag}}
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Stats bar -->
+  <div class="border-t border-white/10 bg-white/5">
+    <div class="page-container py-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+        <div *ngFor="let stat of [
+          {icon:'local_shipping', label:'Envío gratis', sub:'En pedidos +\$200'},
+          {icon:'verified_user',  label:'Garantía oficial', sub:'Todos los productos'},
+          {icon:'qr_code_scanner',label:'Pago seguro', sub:'Tarjeta y QR'},
+          {icon:'support_agent', label:'Soporte 24/7', sub:'Chat y teléfono'}]">
+          <div class="flex flex-col items-center gap-1">
+            <mat-icon class="text-orange-300">{{stat.icon}}</mat-icon>
+            <span class="text-white text-xs font-semibold">{{stat.label}}</span>
+            <span class="text-blue-200 text-xs">{{stat.sub}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="page-container py-14">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900">Comprar por categoría</h2>
+      <p class="text-gray-500 text-sm mt-1">Encuentra lo que necesitas fácilmente</p>
+    </div>
+    <a routerLink="/products" class="text-sm text-blue-700 font-medium hover:underline flex items-center gap-1">
+      Ver todo <mat-icon style="font-size:16px;height:16px;width:16px;">arrow_forward</mat-icon>
+    </a>
+  </div>
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-3">
+    <button *ngFor="let cat of categories"
+            (click)="goToCategory(cat.id)"
+            class="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl shadow-sm hover:shadow-md hover:border-blue-200 border-2 border-transparent transition-all group cursor-pointer">
+      <div class="text-3xl group-hover:scale-110 transition-transform">{{getCategoryIcon(cat.icon)}}</div>
+      <span class="text-xs font-medium text-gray-700 text-center leading-tight">{{cat.name}}</span>
+    </button>
+  </div>
+</section>
+
+<!-- Loading skeletons -->
+<div *ngIf="loading" class="page-container pb-14 space-y-12">
+  <div *ngFor="let s of [1,2,3]">
+    <div class="h-6 bg-gray-200 rounded w-40 mb-6 animate-pulse"></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div *ngFor="let c of [1,2,3,4]" class="bg-white rounded-2xl overflow-hidden shadow-sm animate-pulse">
+        <div class="h-48 bg-gray-200"></div>
+        <div class="p-4 space-y-2">
+          <div class="h-3 bg-gray-200 rounded w-1/3"></div>
+          <div class="h-4 bg-gray-200 rounded"></div>
+          <div class="h-8 bg-gray-200 rounded mt-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Category Sections -->
+<section *ngFor="let section of categorySections; let odd = odd"
+         [class.bg-gray-50]="odd"
+         class="py-12">
+  <div class="page-container">
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <span class="text-4xl">{{getCategoryIcon(section.category.icon)}}</span>
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">{{section.category.name}}</h2>
+          <p class="text-gray-500 text-sm mt-0.5">{{section.category.description}}</p>
+        </div>
+      </div>
+      <a routerLink="/products" [queryParams]="{category: section.category.id}"
+         class="hidden sm:flex items-center gap-1 text-sm text-blue-700 font-medium hover:underline flex-shrink-0 ml-4">
+        Ver todos <mat-icon style="font-size:16px;height:16px;width:16px;">arrow_forward</mat-icon>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-fade-in">
+      <app-product-card *ngFor="let p of section.products" [product]="p"></app-product-card>
+    </div>
+
+    <div class="mt-5 sm:hidden">
+      <a routerLink="/products" [queryParams]="{category: section.category.id}"
+         class="flex items-center justify-center gap-1 text-sm text-blue-700 font-medium border border-blue-200 rounded-xl py-2 hover:bg-blue-50 transition-colors">
+        Ver todos los {{section.category.name}} <mat-icon style="font-size:16px;height:16px;width:16px;">arrow_forward</mat-icon>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Promo Banner -->
+<section class="page-container pb-14">
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="bg-gradient-to-r from-blue-600 to-blue-800 rounded-3xl p-8 text-white flex items-center justify-between overflow-hidden relative">
+      <div class="absolute -right-8 -bottom-8 w-40 h-40 bg-white/10 rounded-full"></div>
+      <div>
+        <p class="text-blue-200 text-sm font-medium mb-1">Oferta especial</p>
+        <h3 class="text-2xl font-bold mb-2">Smart TVs<br>desde $799</h3>
+        <a routerLink="/products" [queryParams]="{category: 1}"
+           class="inline-flex items-center gap-1 bg-white text-blue-700 text-sm font-semibold px-4 py-2 rounded-xl hover:bg-blue-50 transition-colors">
+          Ver ofertas <mat-icon style="font-size:16px;height:16px;width:16px;">arrow_forward</mat-icon>
+        </a>
+      </div>
+      <span class="text-6xl">📺</span>
+    </div>
+    <div class="bg-gradient-to-r from-orange-500 to-red-500 rounded-3xl p-8 text-white flex items-center justify-between overflow-hidden relative">
+      <div class="absolute -right-8 -bottom-8 w-40 h-40 bg-white/10 rounded-full"></div>
+      <div>
+        <p class="text-orange-100 text-sm font-medium mb-1">Nueva llegada</p>
+        <h3 class="text-2xl font-bold mb-2">iPhone 15 Pro<br>¡Disponible!</h3>
+        <a routerLink="/products" [queryParams]="{category: 8}"
+           class="inline-flex items-center gap-1 bg-white text-orange-600 text-sm font-semibold px-4 py-2 rounded-xl hover:bg-orange-50 transition-colors">
+          Comprar ahora <mat-icon style="font-size:16px;height:16px;width:16px;">arrow_forward</mat-icon>
+        </a>
+      </div>
+      <span class="text-6xl">📱</span>
+    </div>
+  </div>
+</section>
+
+<!-- Tracking CTA -->
+<section class="bg-gray-900 py-14">
+  <div class="page-container text-center">
+    <mat-icon class="text-blue-400 mb-4" style="font-size:48px;height:48px;width:48px;">local_shipping</mat-icon>
+    <h2 class="text-2xl font-bold text-white mb-2">¿Ya hiciste un pedido?</h2>
+    <p class="text-gray-400 mb-6">Rastrea tu paquete en tiempo real con tu número de seguimiento</p>
+    <a routerLink="/tracking"
+       class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3 rounded-xl transition-colors">
+      <mat-icon>search</mat-icon> Rastrear mi pedido
+    </a>
+  </div>
+</section>

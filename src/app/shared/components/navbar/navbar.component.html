@@ -1,0 +1,127 @@
+<header class="bg-white shadow-sm sticky top-0 z-50">
+  <div class="page-container">
+    <div class="flex items-center justify-between h-16 gap-4">
+
+      <!-- Logo -->
+      <a routerLink="/" class="flex items-center gap-2 flex-shrink-0">
+        <img src="assets/images/logo.svg" alt="Smart Shop"
+             class="h-10 w-10 object-contain"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+        <div class="w-10 h-10 bg-blue-700 rounded-lg items-center justify-center hidden">
+          <span class="text-white font-bold text-lg">S</span>
+        </div>
+        <span class="text-lg font-bold text-gray-900">Smart<span class="text-blue-700">Shop</span></span>
+      </a>
+
+      <!-- Search bar (desktop) -->
+      <form (ngSubmit)="search()" class="hidden md:flex flex-1 max-w-lg">
+        <div class="flex w-full border border-gray-200 rounded-xl overflow-hidden hover:border-blue-400 transition-colors">
+          <input
+            [(ngModel)]="searchQuery" name="q"
+            type="text" placeholder="Buscar productos, marcas..."
+            class="flex-1 px-4 py-2 text-sm outline-none bg-gray-50">
+          <button type="submit" class="bg-blue-700 text-white px-4 hover:bg-blue-800 transition-colors">
+            <mat-icon style="font-size:20px;height:20px;width:20px;">search</mat-icon>
+          </button>
+        </div>
+      </form>
+
+      <!-- Nav links (desktop) -->
+      <nav class="hidden lg:flex items-center gap-1">
+        <a routerLink="/products" class="text-sm font-medium text-gray-600 hover:text-blue-700 px-3 py-2 rounded-lg hover:bg-blue-50 transition-colors">
+          Productos
+        </a>
+        <a routerLink="/tracking" class="text-sm font-medium text-gray-600 hover:text-blue-700 px-3 py-2 rounded-lg hover:bg-blue-50 transition-colors">
+          Rastrear
+        </a>
+      </nav>
+
+      <!-- Right actions -->
+      <div class="flex items-center gap-2">
+        <!-- Cart -->
+        <a routerLink="/cart" class="relative p-2 text-gray-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors">
+          <mat-icon>shopping_cart</mat-icon>
+          <span *ngIf="(cartCount$ | async) as count"
+                class="absolute -top-1 -right-1 bg-orange-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">
+            {{count > 9 ? '9+' : count}}
+          </span>
+        </a>
+
+        <!-- Auth -->
+        <ng-container *ngIf="auth.isLoggedIn; else guestButtons">
+          <div class="flex items-center gap-2 cursor-pointer" [matMenuTriggerFor]="userMenu">
+            <img *ngIf="(currentUser$ | async)?.avatarUrl as av" [src]="av"
+                 class="w-8 h-8 rounded-full object-cover border-2 border-blue-200">
+            <div *ngIf="!(currentUser$ | async)?.avatarUrl"
+                 class="w-8 h-8 rounded-full bg-blue-700 flex items-center justify-center text-white text-sm font-bold">
+              {{(currentUser$ | async)?.name?.[0] | uppercase}}
+            </div>
+            <mat-icon class="text-gray-400 hidden md:block">expand_more</mat-icon>
+          </div>
+          <mat-menu #userMenu="matMenu">
+            <div class="px-4 py-2 border-b">
+              <p class="font-semibold text-sm text-gray-800">{{(currentUser$ | async)?.name}}</p>
+              <p class="text-xs text-gray-500">{{(currentUser$ | async)?.email}}</p>
+            </div>
+            <a mat-menu-item routerLink="/orders">
+              <mat-icon>receipt_long</mat-icon> Mis Pedidos
+            </a>
+            <a mat-menu-item routerLink="/tracking">
+              <mat-icon>local_shipping</mat-icon> Rastrear Pedido
+            </a>
+            <button mat-menu-item (click)="logout()" class="text-red-600">
+              <mat-icon class="text-red-500">logout</mat-icon> Cerrar Sesión
+            </button>
+          </mat-menu>
+        </ng-container>
+
+        <ng-template #guestButtons>
+          <a routerLink="/auth/login"
+             class="hidden md:inline-flex text-sm font-medium text-blue-700 border border-blue-200 px-4 py-1.5 rounded-lg hover:bg-blue-50 transition-colors">
+            Ingresar
+          </a>
+          <a routerLink="/auth/register"
+             class="hidden md:inline-flex text-sm font-semibold text-white bg-blue-700 px-4 py-1.5 rounded-lg hover:bg-blue-800 transition-colors">
+            Registrarse
+          </a>
+        </ng-template>
+
+        <!-- Mobile menu btn -->
+        <button (click)="toggleMobile()" class="lg:hidden p-2 text-gray-600 hover:text-blue-700">
+          <mat-icon>{{mobileMenuOpen ? 'close' : 'menu'}}</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div *ngIf="mobileMenuOpen" class="lg:hidden border-t py-3 space-y-1 animate-fade-in">
+      <form (ngSubmit)="search()" class="mb-3">
+        <div class="flex border border-gray-200 rounded-xl overflow-hidden">
+          <input [(ngModel)]="searchQuery" name="qm" type="text" placeholder="Buscar..."
+                 class="flex-1 px-4 py-2 text-sm outline-none">
+          <button type="submit" class="bg-blue-700 text-white px-4">
+            <mat-icon style="font-size:20px;height:20px;width:20px;">search</mat-icon>
+          </button>
+        </div>
+      </form>
+      <a routerLink="/products" (click)="mobileMenuOpen=false"
+         class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:text-blue-700 hover:bg-blue-50 rounded-lg">
+        <mat-icon>grid_view</mat-icon> Productos
+      </a>
+      <a routerLink="/tracking" (click)="mobileMenuOpen=false"
+         class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:text-blue-700 hover:bg-blue-50 rounded-lg">
+        <mat-icon>local_shipping</mat-icon> Rastrear Pedido
+      </a>
+      <ng-container *ngIf="!auth.isLoggedIn">
+        <a routerLink="/auth/login" (click)="mobileMenuOpen=false"
+           class="flex items-center gap-2 px-3 py-2 text-sm text-blue-700 hover:bg-blue-50 rounded-lg font-medium">
+          <mat-icon>login</mat-icon> Ingresar
+        </a>
+        <a routerLink="/auth/register" (click)="mobileMenuOpen=false"
+           class="flex items-center gap-2 px-3 py-2 text-sm text-white bg-blue-700 rounded-lg font-semibold">
+          <mat-icon>person_add</mat-icon> Registrarse
+        </a>
+      </ng-container>
+    </div>
+  </div>
+</header>

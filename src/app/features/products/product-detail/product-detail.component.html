@@ -1,0 +1,129 @@
+<div class="page-container py-8">
+  <!-- Loading -->
+  <div *ngIf="loading" class="animate-pulse">
+    <div class="grid md:grid-cols-2 gap-10">
+      <div class="bg-gray-200 rounded-3xl h-96"></div>
+      <div class="space-y-4">
+        <div class="h-4 bg-gray-200 rounded w-1/4"></div>
+        <div class="h-8 bg-gray-200 rounded"></div>
+        <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+        <div class="h-12 bg-gray-200 rounded"></div>
+        <div class="h-32 bg-gray-200 rounded"></div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && product" class="animate-fade-in">
+    <!-- Breadcrumb -->
+    <nav class="text-sm text-gray-500 mb-6">
+      <a routerLink="/" class="hover:text-blue-700">Inicio</a>
+      <span class="mx-2">/</span>
+      <a routerLink="/products" class="hover:text-blue-700">Productos</a>
+      <span class="mx-2">/</span>
+      <a [routerLink]="['/products']" [queryParams]="{category: product.categoryId}" class="hover:text-blue-700">{{product.categoryName}}</a>
+      <span class="mx-2">/</span>
+      <span class="text-gray-800 font-medium truncate">{{product.name}}</span>
+    </nav>
+
+    <div class="grid md:grid-cols-2 gap-10 mb-12">
+      <!-- Image -->
+      <div class="relative">
+        <div class="bg-gray-50 rounded-3xl overflow-hidden shadow-card aspect-square flex items-center justify-center p-10">
+          <img [src]="product.imageUrl" [alt]="product.name"
+               class="max-w-full max-h-full object-contain drop-shadow-lg"
+               (error)="$any($event.target).src='https://via.placeholder.com/500?text=SmartShop'">
+        </div>
+        <span *ngIf="product.featured"
+              class="absolute top-4 left-4 badge bg-orange-100 text-orange-700 font-semibold text-sm px-3 py-1">
+          ⭐ Destacado
+        </span>
+        <span *ngIf="product.stock === 0"
+              class="absolute top-4 right-4 badge bg-red-100 text-red-600 font-semibold text-sm px-3 py-1">
+          Agotado
+        </span>
+      </div>
+
+      <!-- Info -->
+      <div class="flex flex-col">
+        <span class="text-sm text-blue-600 font-semibold uppercase tracking-widest">{{product.brand}}</span>
+        <h1 class="text-3xl font-bold text-gray-900 mt-2 mb-3 leading-tight">{{product.name}}</h1>
+
+        <div class="flex items-center gap-3 mb-4">
+          <div class="flex">
+            <span *ngFor="let s of stars"
+                  [class.text-yellow-400]="s <= product.rating"
+                  [class.text-gray-300]="s > product.rating"
+                  class="text-xl">★</span>
+          </div>
+          <span class="text-sm text-gray-500">({{product.reviewsCount}} reseñas)</span>
+          <span class="text-sm font-medium text-gray-700">{{product.rating}}/5</span>
+        </div>
+
+        <div class="flex items-baseline gap-3 mb-6">
+          <span class="text-4xl font-extrabold text-blue-800">${{product.price | number:'1.2-2'}}</span>
+          <span *ngIf="product.stock > 0" class="text-sm text-green-600 font-medium bg-green-50 px-2 py-0.5 rounded-lg">
+            ✓ En stock ({{product.stock}} disponibles)
+          </span>
+        </div>
+
+        <p class="text-gray-600 leading-relaxed mb-6">{{product.description}}</p>
+
+        <!-- Specs -->
+        <div class="grid grid-cols-2 gap-3 mb-6 p-4 bg-gray-50 rounded-2xl text-sm">
+          <div><span class="text-gray-500">Marca:</span> <span class="font-medium ml-1">{{product.brand}}</span></div>
+          <div><span class="text-gray-500">Modelo:</span> <span class="font-medium ml-1">{{product.model}}</span></div>
+          <div><span class="text-gray-500">Categoría:</span> <span class="font-medium ml-1">{{product.categoryName}}</span></div>
+          <div><span class="text-gray-500">Stock:</span> <span class="font-medium ml-1">{{product.stock}} unid.</span></div>
+        </div>
+
+        <!-- Quantity + Add to cart -->
+        <div *ngIf="product.stock > 0" class="space-y-3">
+          <div class="flex items-center gap-4">
+            <span class="text-sm font-medium text-gray-700">Cantidad:</span>
+            <div class="flex items-center border border-gray-200 rounded-xl overflow-hidden">
+              <button (click)="changeQty(-1)" [disabled]="quantity<=1"
+                      class="px-4 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-40 transition-colors text-lg font-bold">−</button>
+              <span class="px-5 py-2 font-semibold min-w-[2.5rem] text-center">{{quantity}}</span>
+              <button (click)="changeQty(1)" [disabled]="quantity>=product.stock"
+                      class="px-4 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-40 transition-colors text-lg font-bold">+</button>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <button (click)="addToCart()"
+                    class="flex-1 flex items-center justify-center gap-2 border-2 border-blue-700 text-blue-700 font-semibold py-3 rounded-xl hover:bg-blue-50 transition-colors">
+              <mat-icon>add_shopping_cart</mat-icon> Agregar al carrito
+            </button>
+            <button (click)="buyNow()"
+                    class="flex-1 btn-primary flex items-center justify-center gap-2">
+              <mat-icon>flash_on</mat-icon> Comprar ahora
+            </button>
+          </div>
+        </div>
+
+        <!-- Benefits -->
+        <div class="grid grid-cols-3 gap-3 mt-6 pt-6 border-t border-gray-100 text-center text-xs text-gray-500">
+          <div class="flex flex-col items-center gap-1">
+            <mat-icon class="text-green-500">local_shipping</mat-icon>
+            <span>Envío gratis<br>+$200</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <mat-icon class="text-blue-500">verified_user</mat-icon>
+            <span>Garantía<br>oficial</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <mat-icon class="text-orange-500">replay</mat-icon>
+            <span>Devolución<br>30 días</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related products -->
+    <div *ngIf="related.length > 0">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Productos relacionados</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <app-product-card *ngFor="let p of related" [product]="p"></app-product-card>
+      </div>
+    </div>
+  </div>
+</div>
